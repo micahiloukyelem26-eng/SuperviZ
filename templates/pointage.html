@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block titre %}Pointage · SuperviZ{% endblock %}
+{% block contenu %}
+<div class="titre">
+  <div><h1>Pointage</h1><p class="sous-titre">À ouvrir sur la tablette de l'agence. L'assistant touche son nom pour pointer. En attendant le lecteur d'empreinte.</p></div>
+  <span class="puce off" style="font-size:16px;padding:6px 14px">{{ heure }}</span>
+</div>
+<div class="grille">
+  {% for eq, membres in equipes.items() %}
+  <section class="carte">
+    <h2>{{ EQUIPES[eq] }}</h2>
+    {% for a in membres %}
+    <div class="ligne">
+      {{ avatar(a) }}
+      <div class="grow"><b>{{ a.nom }}</b><div class="muted">{{ a.statut.arrivee }} → {{ a.statut.depart }} · prévu {{ a.statut.prevu }}</div></div>
+      <form method="post" action="{{ url_for('pointer', aid=a.id, action='arrivee') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn petit" {% if a.statut.arrivee != '—' %}disabled{% endif %}>Arrivée</button></form>
+      <form method="post" action="{{ url_for('pointer', aid=a.id, action='depart') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn clair petit" {% if a.statut.arrivee == '—' or a.statut.depart != '—' %}disabled{% endif %}>Départ</button></form>
+    </div>
+    {% else %}<p class="muted">Aucun assistant dans cette équipe.</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% from "_macros.html" import oeil %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titre %}SuperviZ{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Nunito:wght@800&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('superviz-theme')||'light')}catch(e){}</script>
+</head>
+<body>
+{% block corps %}
+<header class="entete">
+  <div class="entete-in">
+    <a class="marque" href="{{ url_for('accueil') }}">{{ oeil(40) }}<span class="marque-nom">Supervi<span>Z</span></span></a>
+    {% if g.agences %}
+    <form class="form-agence" method="post" action="{{ url_for('choisir_agence') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="retour" value="{{ request.full_path }}">
+      <label for="choix-agence" class="sr" style="position:absolute;left:-9999px">Agence</label>
+      <select id="choix-agence" name="agence" class="select-agence">
+        {% if g.agences|length > 1 %}<option value="toutes" {% if not g.agence_id %}selected{% endif %}>Toutes les agences</option>{% endif %}
+        {% for ag in g.agences %}<option value="{{ ag.id }}" {% if g.agence_id == ag.id or (g.agences|length == 1) %}selected{% endif %}>{{ ag.nom }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn petit">OK</button></noscript>
+    </form>
+    {% endif %}
+    {% set ep = request.endpoint or '' %}
+    <nav class="nav" aria-label="Sections">
+      <a href="{{ url_for('accueil') }}" class="{{ 'actif' if ep == 'accueil' }}">Accueil</a>
+      <a href="{{ url_for('assistants') }}" class="{{ 'actif' if ep.startswith('assistant') }}">Assistants</a>
+      <a href="{{ url_for('clients') }}" class="{{ 'actif' if ep.startswith('client') or ep == 'categories' }}">Clients</a>
+      <a href="{{ url_for('messages') }}" class="{{ 'actif' if ep.startswith('message') }}">Messages</a>
+      <a href="{{ url_for('pointage') }}" class="{{ 'actif' if ep == 'pointage' }}">Pointage</a>
+      <a href="{{ url_for('agences') }}" class="{{ 'actif' if ep == 'agences' }}">Agences</a>
+      <a href="{{ url_for('abonnement') }}" class="{{ 'actif' if ep == 'abonnement' }}">Abonnement</a>
+    </nav>
+    <div class="outils">
+      <button type="button" id="theme" class="btn neutre icone" aria-label="Passer en mode nuit" title="Mode jour / nuit">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+      </button>
+      <form method="post" action="{{ url_for('deconnexion') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn neutre icone" aria-label="Se déconnecter" title="Se déconnecter">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in msgs %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block contenu %}{% endblock %}
+</main>
+{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titre %}Abonnement · SuperviZ{% endblock %}
+{% block contenu %}
+<div class="titre"><div><h1>Abonnement</h1><p class="sous-titre">Choisissez la formule adaptée à votre équipe.</p></div></div>
+<section class="carte calme">
+  {% if g.user.plan == 'essai' %}
+  <div class="titre"><b>Essai gratuit · {{ g.essai_restant }} jour{{ 's' if g.essai_restant > 1 }} restant{{ 's' if g.essai_restant > 1 }} sur 14</b><span class="muted">Toutes les fonctions sont ouvertes pendant l'essai.</span></div>
+  <div style="height:10px;border-radius:999px;background:var(--chipbg);overflow:hidden"><div style="height:100%;width:{{ ((14 - g.essai_restant) / 14 * 100)|round|int }}%;background:var(--vert);border-radius:999px"></div></div>
+  {% else %}<b>Formule {{ g.user.plan }}</b>{% endif %}
+</section>
+<div class="grille" style="align-items:stretch">
+  {% for f in formules %}
+  <section class="carte {{ 'calme' if f.choisi }}">
+    <div class="titre"><h2 style="font-size:22px">{{ f.nom }}</h2>{% if f.choisi %}<span class="puce" style="background:var(--vert);color:#fff">Le plus choisi</span>{% endif %}</div>
+    <p class="muted">{{ f.texte }}</p>
+    <div><b style="font-family:'Space Grotesk',Inter,sans-serif;font-size:32px">{{ fcfa(f.prix).replace(' FCFA', '') }}</b> <span class="muted">FCFA / mois</span></div>
+    <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">{% for p in f.plus %}<li>{{ p }}</li>{% endfor %}</ul>
+    <button class="btn" disabled style="opacity:.55;cursor:not-allowed">Paiement bientôt disponible</button>
+  </section>
+  {% endfor %}
+</div>
+<p class="muted">Paiement prévu par Orange Money, Moov Money ou carte bancaire. Prix d'exemple, à fixer.</p>
+{% endblock %}

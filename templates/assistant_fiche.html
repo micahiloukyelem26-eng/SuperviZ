@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, wa %}
+{% block titre %}{{ a.nom }} · SuperviZ{% endblock %}
+{% block contenu %}
+<a href="{{ url_for('assistants', equipe=a.equipe) }}" style="font-weight:600">← {{ EQUIPES[a.equipe] }}</a>
+<section class="carte">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+    {{ avatar(a, 'grand') }}
+    <div style="flex:1 1 220px;min-width:0">
+      <h1>{{ a.nom }}</h1>
+      <p class="muted">{{ EQUIPES[a.equipe] }} · {{ agence.nom if agence else 'Sans agence' }} · {{ a.whatsapp or 'Numéro à renseigner' }}</p>
+    </div>
+    <div class="actions">
+      {% if a.whatsapp %}<a class="btn clair" href="{{ lien_whatsapp(a.whatsapp) }}" target="_blank" rel="noopener">{{ wa() }}Écrire</a>{% endif %}
+      <a class="btn neutre" href="{{ url_for('assistant_modifier', aid=a.id) }}">Modifier</a>
+    </div>
+  </div>
+  <div class="actions">
+    <span class="puce {{ a.statut.a_ton }}">Arrivée : {{ a.statut.arrivee }} · {{ a.statut.a_txt }}</span>
+    <span class="puce {{ a.statut.d_ton }}">Départ : {{ a.statut.depart }} · {{ a.statut.d_txt }}</span>
+    <span class="puce off">Horaires : {{ a.statut.prevu }}</span>
+  </div>
+</section>
+
+<section class="carte">
+  <h2>WhatsApp en direct</h2>
+  <p class="muted">Bientôt : les discussions de cet assistant avec ses clients s'afficheront ici, en lecture seule, une fois son numéro relié à l'accès officiel WhatsApp.</p>
+</section>
+
+<div class="grille">
+  <section class="carte">
+    <h2>Derniers pointages</h2>
+    {% if historique %}
+    <div class="tableau"><table style="min-width:0">
+      <thead><tr><th>Jour</th><th>Arrivée</th><th>Départ</th></tr></thead>
+      <tbody>{% for p in historique %}<tr><td>{{ p.jour[8:10] }}/{{ p.jour[5:7] }}</td><td>{{ p.arrivee or '—' }}</td><td>{{ p.depart or '—' }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted">Aucun pointage pour l'instant.</p>{% endif %}
+  </section>
+  <section class="carte">
+    <h2>Clients suivis</h2>
+    {% for c in clients %}
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="flex:1 1 140px;font-weight:600">{{ c.nom }}</span>
+      {% if c.cat_nom %}<span class="puce cat-{{ c.cat_couleur }}">{{ c.cat_nom }}</span>{% endif %}
+    </div>
+    {% else %}<p class="muted">Aucun client attribué à cet assistant.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

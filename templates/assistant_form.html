@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block titre %}{{ 'Nouvel assistant' if nouveau else 'Modifier ' ~ a.nom }} · SuperviZ{% endblock %}
+{% block contenu %}
+<a href="{{ url_for('assistants', equipe=a.equipe) if nouveau else url_for('assistant_fiche', aid=a.id) }}" style="font-weight:600">← Retour</a>
+<section class="carte">
+  <h1>{{ 'Nouvel assistant' if nouveau else 'Modifier les informations' }}</h1>
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:16px">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+      {{ avatar(a, 'grand') if a.nom else '' }}
+      <div class="champ"><label for="photo">Photo (facultatif)</label><input id="photo" name="photo" type="file" accept="image/*">
+        {% if a.photo %}<label style="font-weight:500"><input type="checkbox" name="retirer_photo" value="1"> Retirer la photo</label>{% endif %}</div>
+    </div>
+    <div class="champs">
+      <div class="champ"><label for="nom">Nom complet</label><input id="nom" name="nom" type="text" value="{{ a.nom }}" required></div>
+      <div class="champ"><label for="whatsapp">Numéro WhatsApp du téléphone de travail</label><input id="whatsapp" name="whatsapp" type="tel" value="{{ a.whatsapp }}" placeholder="+226 70 00 00 00"></div>
+      <div class="champ"><label for="salaire">Salaire mensuel (FCFA)</label><input id="salaire" name="salaire" type="text" inputmode="numeric" value="{{ fcfa(a.salaire).replace(' FCFA', '') if a.salaire else '' }}" placeholder="Ex. 60 000"></div>
+    </div>
+    <div class="champs">
+      <div class="champ"><label for="equipe">Équipe</label>
+        <select id="equipe" name="equipe">{% for eq, n in EQUIPES.items() %}<option value="{{ eq }}" {% if a.equipe == eq %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+      <div class="champ"><label for="agence">Agence</label>
+        <select id="agence" name="agence_id">{% for ag in g.agences %}<option value="{{ ag.id }}" {% if a.agence_id == ag.id %}selected{% endif %}>{{ ag.nom }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="actions"><button class="btn">{{ 'Ajouter' if nouveau else 'Enregistrer' }}</button>
+      <a class="btn neutre" href="{{ url_for('assistants') if nouveau else url_for('assistant_fiche', aid=a.id) }}">Annuler</a></div>
+  </form>
+  {% if not nouveau %}
+  <form method="post" action="{{ url_for('assistant_supprimer', aid=a.id) }}" data-confirmer="Retirer {{ a.nom }} ? Ses pointages seront aussi supprimés.">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="btn danger petit">Retirer cet assistant</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

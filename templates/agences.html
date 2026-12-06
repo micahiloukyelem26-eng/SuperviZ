@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titre %}Agences · SuperviZ{% endblock %}
+{% block contenu %}
+<div class="titre"><div><h1>Agences</h1><p class="sous-titre">Le nom de chaque agence et les horaires de ses équipes de jour et de nuit.</p></div></div>
+{% for ag in g.agences %}
+<section class="carte">
+  <form method="post" style="display:flex;flex-direction:column;gap:14px">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="modifier">
+    <input type="hidden" name="id" value="{{ ag.id }}">
+    <div class="champ"><label for="nom-{{ ag.id }}">Nom de l'agence</label><input id="nom-{{ ag.id }}" name="nom" type="text" value="{{ ag.nom }}" required></div>
+    <div class="champs">
+      <div class="champ"><label for="ja-{{ ag.id }}">Équipe de jour : arrivée</label><input id="ja-{{ ag.id }}" name="jour_arrivee" type="time" value="{{ ag.jour_arrivee }}" required></div>
+      <div class="champ"><label for="jd-{{ ag.id }}">Équipe de jour : départ</label><input id="jd-{{ ag.id }}" name="jour_depart" type="time" value="{{ ag.jour_depart }}" required></div>
+      <div class="champ"><label for="na-{{ ag.id }}">Équipe de nuit : arrivée</label><input id="na-{{ ag.id }}" name="nuit_arrivee" type="time" value="{{ ag.nuit_arrivee }}" required></div>
+      <div class="champ"><label for="nd-{{ ag.id }}">Équipe de nuit : départ</label><input id="nd-{{ ag.id }}" name="nuit_depart" type="time" value="{{ ag.nuit_depart }}" required></div>
+    </div>
+    <div class="actions"><button class="btn">Enregistrer</button></div>
+  </form>
+  {% if g.agences|length > 1 %}
+  <form method="post" data-confirmer="Supprimer l'agence « {{ ag.nom }} » ? Ses assistants et clients resteront dans votre compte.">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="supprimer">
+    <input type="hidden" name="id" value="{{ ag.id }}">
+    <button class="btn danger petit">Supprimer cette agence</button>
+  </form>
+  {% endif %}
+</section>
+{% endfor %}
+<section class="carte">
+  <h2>Ajouter une agence</h2>
+  <form method="post" class="champs" style="align-items:flex-end">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="ajouter">
+    <div class="champ"><label for="nouvelle">Nom de l'agence</label><input id="nouvelle" name="nom" type="text" placeholder="Ex. Agence de Banfora" required></div>
+    <button class="btn">+ Ajouter l'agence</button>
+  </form>
+</section>
+{% endblock %}

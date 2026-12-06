@@ -1,0 +1,21 @@
+{% extends "_acces.html" %}
+{% block titre %}Créer un compte · SuperviZ{% endblock %}
+{% block formulaire %}
+<div>
+  <h2 style="font-size:26px">Créez votre espace</h2>
+  <p class="sous-titre">Quelques informations, et votre essai gratuit commence.</p>
+</div>
+<form method="post" style="display:flex;flex-direction:column;gap:14px">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="champ"><label for="nom">Votre nom complet</label>
+    <input id="nom" name="nom" type="text" value="{{ form.get('nom', '') }}" required autocomplete="name"></div>
+  <div class="champ"><label for="entreprise">Nom de l'agence</label>
+    <input id="entreprise" name="entreprise" type="text" value="{{ form.get('entreprise', '') }}" placeholder="Ex. Agence de Bobo-Dioulasso" required></div>
+  <div class="champ"><label for="whatsapp">Numéro WhatsApp</label>
+    <input id="whatsapp" name="whatsapp" type="tel" value="{{ form.get('whatsapp', '') }}" placeholder="+226 70 00 00 00" required autocomplete="tel"></div>
+  <div class="champ"><label for="mdp">Mot de passe</label>
+    <input id="mdp" name="mot_de_passe" type="password" minlength="8" placeholder="8 caractères minimum" required autocomplete="new-password"></div>
+  <button class="btn" style="min-height:50px">Commencer l'essai gratuit</button>
+  <p class="aide" style="text-align:center">14 jours gratuits, puis vous choisissez votre formule.</p>
+</form>
+{% endblock %}

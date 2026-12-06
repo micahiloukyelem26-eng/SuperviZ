@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titre %}{{ 'Nouveau message' if nouveau else m.nom }} · SuperviZ{% endblock %}
+{% block contenu %}
+<a href="{{ url_for('messages', cible=m.cible) }}" style="font-weight:600">← Messages {{ 'aux clients' if m.cible == 'clients' else 'aux assistants' }}</a>
+<section class="carte">
+  <h1>{{ 'Nouveau message' if nouveau else 'Modifier le message' }}</h1>
+  <form method="post" style="display:flex;flex-direction:column;gap:16px">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="champ"><label for="nom">Nom du message</label><input id="nom" name="nom" type="text" value="{{ m.nom }}" placeholder="Ex. Bonne fête de Tabaski" required></div>
+    <div class="champ"><label for="texte">Texte du message</label><textarea id="texte" name="texte" rows="5" required>{{ m.texte }}</textarea>
+      <span class="aide">{% if m.cible == 'clients' %}Écrivez {prénom} pour le prénom du client et {agence} pour le nom de votre agence.{% else %}Écrivez {assistant} pour le prénom de l'assistant.{% endif %}</span></div>
+    <div class="actions"><button class="btn">Enregistrer le message</button><a class="btn neutre" href="{{ url_for('messages', cible=m.cible) }}">Annuler</a></div>
+  </form>
+  {% if not nouveau %}
+  <form method="post" action="{{ url_for('message_supprimer', mid=m.id) }}" data-confirmer="Supprimer le message « {{ m.nom }} » ?">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="btn danger petit">Supprimer ce message</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

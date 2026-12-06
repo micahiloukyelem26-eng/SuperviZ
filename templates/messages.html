@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}Messages · SuperviZ{% endblock %}
+{% block contenu %}
+<div class="titre">
+  <div><h1>Messages</h1><p class="sous-titre">Vos messages enregistrés, pour vos clients et pour vos assistants.</p></div>
+  <a class="btn" href="{{ url_for('message_form', cible=cible) }}">+ Nouveau message</a>
+</div>
+<nav class="onglets" aria-label="Type de messages">
+  <a href="{{ url_for('messages', cible='clients') }}" class="{{ 'actif' if cible == 'clients' }}">Aux clients</a>
+  <a href="{{ url_for('messages', cible='assistants') }}" class="{{ 'actif' if cible == 'assistants' }}">Aux assistants</a>
+</nav>
+<div class="grille">
+  {% for m in liste %}
+  <section class="carte">
+    <h2>{{ m.nom }}</h2>
+    <p class="muted" style="white-space:pre-line">{{ m.texte }}</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('message_envoyer', mid=m.id) }}">Envoyer</a>
+      <a class="btn neutre" href="{{ url_for('message_form', mid=m.id) }}">Modifier</a>
+    </div>
+  </section>
+  {% else %}
+  <div class="vide">Aucun message enregistré. Créez votre premier message.</div>
+  {% endfor %}
+</div>
+{% endblock %}

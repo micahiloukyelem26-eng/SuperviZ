@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block titre %}Assistants · SuperviZ{% endblock %}
+{% block contenu %}
+<div class="titre">
+  <div><h1>Assistants</h1><p class="sous-titre">Touchez un assistant pour voir sa fiche.</p></div>
+  <a class="btn" href="{{ url_for('assistant_nouveau', equipe=equipe) }}">+ Ajouter un assistant</a>
+</div>
+<nav class="onglets" aria-label="Équipes">
+  {% for eq, nom in EQUIPES.items() %}
+  <a href="{{ url_for('assistants', equipe=eq) }}" class="{{ 'actif' if eq == equipe }}">{{ nom }} <span class="pastille">{{ compte[eq] }}</span></a>
+  {% endfor %}
+</nav>
+<div class="liste-ass">
+  {% for a in liste %}
+  <a class="ass" href="{{ url_for('assistant_fiche', aid=a.id) }}">
+    {{ avatar(a) }}
+    <span class="grow"><b>{{ a.nom }}</b><span class="muted">{{ a.agence.nom if a.agence else 'Sans agence' }} · {{ a.whatsapp or 'Numéro à renseigner' }}</span></span>
+    <span class="puce {{ a.statut.a_ton }}">{{ a.statut.a_txt }}</span>
+  </a>
+  {% else %}
+  <div class="vide">Aucun assistant dans l'{{ EQUIPES[equipe]|lower }} pour l'instant.</div>
+  {% endfor %}
+</div>
+{% endblock %}

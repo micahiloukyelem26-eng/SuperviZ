@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import loupe, wa %}
+{% block titre %}Clients · SuperviZ{% endblock %}
+{% block contenu %}
+<div class="titre">
+  <div><h1>Clients</h1><p class="sous-titre">Vos clients et leurs numéros, classés par catégorie.</p></div>
+  <div class="actions">
+    <a class="btn clair" href="{{ url_for('categories') }}">Modifier les catégories</a>
+    <a class="btn" href="{{ url_for('client_nouveau') }}">+ Ajouter un client</a>
+  </div>
+</div>
+<section class="carte" style="padding:0;gap:0;overflow:hidden">
+  <div style="display:flex;flex-direction:column;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)">
+    <form method="get" class="champs" style="align-items:center">
+      {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+      <div class="recherche">{{ loupe() }}<label for="q" style="position:absolute;left:-9999px">Rechercher un client</label>
+        <input id="q" name="q" type="search" value="{{ q }}" placeholder="Rechercher un nom ou un numéro"></div>
+      <button class="btn neutre">Rechercher</button>
+    </form>
+    <div class="filtres">
+      <a class="filtre {{ 'actif' if not cat }}" href="{{ url_for('clients', q=q or None) }}">Tous <span class="pastille">{{ total }}</span></a>
+      {% for k in cats %}
+      <a class="filtre {{ 'actif' if cat == k.id|string }}" href="{{ url_for('clients', cat=k.id, q=q or None) }}">{{ k.nom }} <span class="pastille cat-{{ k.couleur }}">{{ comptes.get(k.id, 0) }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="tableau">
+    <table>
+      <thead><tr><th>Client</th><th>Numéro WhatsApp</th><th>Catégorie</th><th>Suivi par</th><th></th></tr></thead>
+      <tbody>
+      {% for c in liste %}
+      <tr>
+        <td style="font-weight:600">{{ c.nom }}</td>
+        <td>{{ c.whatsapp or '—' }}</td>
+        <td>{% if c.cat_nom %}<span class="puce cat-{{ c.cat_couleur }}">{{ c.cat_nom }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if c.ass_nom %}<span class="point av-{{ c.ass_couleur }}"></span>{{ c.ass_nom }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td style="text-align:right;white-space:nowrap">
+          {% if c.whatsapp %}<a class="btn clair petit" href="{{ lien_whatsapp(c.whatsapp) }}" target="_blank" rel="noopener" aria-label="Écrire à {{ c.nom }} sur WhatsApp">{{ wa() }}</a>{% endif %}
+          <a class="btn neutre petit" href="{{ url_for('client_modifier', cid=c.id) }}">Modifier</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5"><div class="vide">{{ 'Aucun client ne correspond à cette recherche.' if q or cat else 'Aucun client pour l’instant. Ajoutez votre premier client.' }}</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
