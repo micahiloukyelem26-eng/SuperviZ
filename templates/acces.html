@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import oeil %}
+{% block corps %}
+<div class="acces">
+  <section class="acces-gauche">
+    <div class="marque">{{ oeil(70, fond='#0F2E25', oeil='#3DDC97', s='#0F2E25', point='#FFFFFF') }}<span class="marque-nom">Supervi<span>Z</span></span></div>
+    <div style="display:flex;flex-direction:column;gap:20px;max-width:520px">
+      <h1>Gardez l'œil sur votre équipe.</h1>
+      <p>Vos assistants, vos clients et le pointage de votre agence, au même endroit.</p>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="atout"><i>✓</i>Équipes de jour et de nuit, avec leurs horaires</div>
+        <div class="atout"><i>✓</i>Pointage des arrivées et des départs</div>
+        <div class="atout"><i>✓</i>Clients classés par catégorie, messages personnalisés</div>
+      </div>
+    </div>
+    <p style="font-size:14px;color:#A9C4B8">Essai gratuit de 14 jours, sans engagement.</p>
+  </section>
+  <section class="acces-droite">
+    <div class="boite">
+      <div class="onglets">
+        <a href="{{ url_for('connexion') }}" class="{{ 'actif' if request.endpoint == 'connexion' }}">Se connecter</a>
+        <a href="{{ url_for('inscription') }}" class="{{ 'actif' if request.endpoint == 'inscription' }}">Créer un compte</a>
+      </div>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      {% block formulaire %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

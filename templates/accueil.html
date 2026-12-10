@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar, wa %}
+{% block titre %}Accueil · SuperviZ{% endblock %}
+{% block contenu %}
+{% set mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'] %}
+{% set jours = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'] %}
+<div class="titre">
+  <div>
+    <div class="surtitre">{{ jours[date.weekday()] }} {{ date.day }} {{ mois[date.month - 1] }}</div>
+    <h1>Bonjour {{ g.user.nom.split()[0] }}</h1>
+  </div>
+  {% if g.user.plan == 'essai' %}<a class="puce ok" href="{{ url_for('abonnement') }}" style="text-decoration:none">Essai gratuit : {{ g.essai_restant }} jour{{ 's' if g.essai_restant > 1 }} restant{{ 's' if g.essai_restant > 1 }}</a>{% endif %}
+</div>
+
+<div class="stats">
+  <div class="stat"><span>Assistants présents</span><b>{{ presents|length }} / {{ assistants|length }}</b></div>
+  <div class="stat"><span>Retards aujourd'hui</span><b>{{ alertes|selectattr('statut.alerte', 'equalto', 'retard')|list|length }}</b></div>
+  <div class="stat"><span>Clients enregistrés</span><b>{{ nb_clients }}</b></div>
+</div>
+
+{% if cartes %}
+<section class="carte">
+  <h2>Vos agences</h2>
+  <div class="grille">
+    {% for c in cartes %}
+    <div class="ligne" style="flex-direction:column;align-items:flex-start">
+      <b>{{ c.agence.nom }}</b>
+      <div class="actions">
+        <span class="puce {{ 'ok' if c.total and c.presents == c.total else 'warn' }}">{{ c.presents }} / {{ c.total }} présents</span>
+        <span class="puce {{ 'warn' if c.retards else 'ok' }}">{{ c.retards }} retard{{ 's' if c.retards > 1 }}</span>
+        <span class="puce {{ 'crit' if c.absents else 'ok' }}">{{ c.absents }} pas pointé{{ 's' if c.absents > 1 }}</span>
+      </div>
+      <form method="post" action="{{ url_for('choisir_agence') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="agence" value="{{ c.agence.id }}">
+        <button class="btn neutre petit">Ouvrir cette agence</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="carte {{ 'alerte' if alertes else 'calme' }}">
+  <div class="titre"><h2>À surveiller</h2>{% if alertes %}<span class="pastille" style="background:var(--critfg)">{{ alertes|length }}</span>{% endif %}</div>
+  {% for a in alertes %}
+  <div class="ligne">
+    <span class="puce {{ a.statut.a_ton }}">{{ 'Absent' if a.statut.alerte == 'absent' else 'Retard' }}</span>
+    <div class="grow"><b>{{ a.nom }}</b><div class="muted">{{ EQUIPES[a.equipe] }} · {{ a.statut.a_txt }}</div></div>
+    <a class="btn neutre petit" href="{{ url_for('assistant_fiche', aid=a.id) }}">Voir la fiche</a>
+    {% if a.rappel %}<a class="btn petit" href="{{ a.rappel }}" target="_blank" rel="noopener">{{ wa() }}Envoyer un rappel</a>{% endif %}
+  </div>
+  {% else %}
+  <p style="font-weight:600;color:var(--okfg)">Tout va bien : personne en retard ni absent pour l'instant.</p>
+  {% endfor %}
+</section>
+
+<section class="carte">
+  <div class="titre">
+    <div><h2>Pointage du jour</h2><p class="muted">Horaires réglables dans l'onglet Agences.</p></div>
+    <a class="btn clair" href="{{ url_for('pointage') }}">Ouvrir l'écran de pointage</a>
+  </div>
+  <div class="grille">
+    {% for eq, membres in equipes.items() %}
+    <div class="ligne" style="flex-direction:column;align-items:stretch;gap:8px">
+      <b>{{ EQUIPES[eq] }}</b>
+      {% for a in membres %}
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 0;border-top:1px solid var(--line)">
+        {{ avatar(a, 'petit') }}<span style="flex:1 1 140px;font-weight:600">{{ a.nom }}</span>
+        <span class="puce {{ a.statut.a_ton }}">{{ a.statut.arrivee }} · {{ a.statut.a_txt }}</span>
+        <span class="puce {{ a.statut.d_ton }}">{{ a.statut.depart }} · {{ a.statut.d_txt }}</span>
+      </div>
+      {% else %}<p class="muted">Aucun assistant dans cette équipe.</p>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if not assistants %}
+<div class="vide">Commencez par ajouter vos assistants. <a class="btn" style="margin-left:8px" href="{{ url_for('assistant_nouveau') }}">+ Ajouter un assistant</a></div>
+{% endif %}
+{% endblock %}

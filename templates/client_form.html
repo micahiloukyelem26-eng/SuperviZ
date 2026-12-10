@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}{{ 'Nouveau client' if nouveau else 'Modifier ' ~ c.nom }} · SuperviZ{% endblock %}
+{% block contenu %}
+<a href="{{ url_for('clients') }}" style="font-weight:600">← Clients</a>
+<section class="carte">
+  <h1>{{ 'Nouveau client' if nouveau else 'Modifier le client' }}</h1>
+  <form method="post" style="display:flex;flex-direction:column;gap:16px">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="champs">
+      <div class="champ"><label for="nom">Nom du client</label><input id="nom" name="nom" type="text" value="{{ c.nom }}" required></div>
+      <div class="champ"><label for="whatsapp">Numéro WhatsApp</label><input id="whatsapp" name="whatsapp" type="tel" value="{{ c.whatsapp }}" placeholder="+226 70 00 00 00"></div>
+    </div>
+    <div class="champs">
+      <div class="champ"><label for="categorie">Catégorie</label>
+        <select id="categorie" name="categorie_id"><option value="">Sans catégorie</option>
+          {% for k in cats %}<option value="{{ k.id }}" {% if c.categorie_id == k.id %}selected{% endif %}>{{ k.nom }}</option>{% endfor %}</select></div>
+      <div class="champ"><label for="assistant">Suivi par</label>
+        <select id="assistant" name="assistant_id"><option value="">Personne</option>
+          {% for s in assistants %}<option value="{{ s.id }}" {% if c.assistant_id == s.id %}selected{% endif %}>{{ s.nom }}</option>{% endfor %}</select></div>
+      <div class="champ"><label for="agence">Agence</label>
+        <select id="agence" name="agence_id">{% for ag in g.agences %}<option value="{{ ag.id }}" {% if c.agence_id == ag.id %}selected{% endif %}>{{ ag.nom }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="actions"><button class="btn">{{ 'Ajouter' if nouveau else 'Enregistrer' }}</button><a class="btn neutre" href="{{ url_for('clients') }}">Annuler</a></div>
+  </form>
+  {% if not nouveau %}
+  <form method="post" action="{{ url_for('client_supprimer', cid=c.id) }}" data-confirmer="Supprimer le client {{ c.nom }} ?">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="btn danger petit">Supprimer ce client</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

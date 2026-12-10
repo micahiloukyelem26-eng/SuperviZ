@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import avatar, wa %}
+{% from "macros.html" import avatar, wa %}
 {% block titre %}{{ a.nom }} · SuperviZ{% endblock %}
 {% block contenu %}
 <a href="{{ url_for('assistants', equipe=a.equipe) }}" style="font-weight:600">← {{ EQUIPES[a.equipe] }}</a>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "macros.html" import wa %}
+{% block titre %}Envoyer · {{ m.nom }} · SuperviZ{% endblock %}
+{% block contenu %}
+<a href="{{ url_for('messages', cible=m.cible) }}" style="font-weight:600">← Messages</a>
+<div class="titre"><div><h1>Envoyer « {{ m.nom }} »</h1><p class="sous-titre">Choisissez à qui envoyer. Chaque bouton ouvre WhatsApp avec le message déjà écrit et personnalisé.</p></div></div>
+<div class="grille">
+  <section class="carte">
+    <h2>Envoyer à</h2>
+    {% if m.cible == 'clients' %}
+    <form method="get" style="display:flex;flex-direction:column;gap:12px">
+      <input type="hidden" name="dest" value="un">
+      <div class="champ"><label for="un">Un client</label>
+        <select id="un" name="id">{% for p in personnes %}<option value="{{ p.id }}" {% if args.get('id') == p.id|string %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}</select></div>
+      <button class="btn neutre" {% if not personnes %}disabled{% endif %}>Choisir ce client</button>
+    </form>
+    <form method="get" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px">
+      <input type="hidden" name="dest" value="cat">
+      <span class="label">Une ou plusieurs catégories</span>
+      <div class="filtres">{% for k in cats %}<label class="puce cat-{{ k.couleur }}" style="font-size:14px;padding:8px 12px;cursor:pointer"><input type="checkbox" name="cat" value="{{ k.id }}" {% if k.id in choix_cats %}checked{% endif %}> {{ k.nom }}</label>{% endfor %}</div>
+      <button class="btn neutre">Choisir ces catégories</button>
+    </form>
+    <form method="get" style="border-top:1px solid var(--line);padding-top:14px">
+      <input type="hidden" name="dest" value="tous"><button class="btn neutre">Tous les clients</button>
+    </form>
+    {% else %}
+    <form method="get" style="display:flex;flex-direction:column;gap:12px">
+      <input type="hidden" name="dest" value="un">
+      <div class="champ"><label for="un">Un assistant</label>
+        <select id="un" name="id">{% for p in personnes %}<option value="{{ p.id }}" {% if args.get('id') == p.id|string %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}</select></div>
+      <button class="btn neutre" {% if not personnes %}disabled{% endif %}>Choisir cet assistant</button>
+    </form>
+    <form method="get" class="actions" style="border-top:1px solid var(--line);padding-top:14px">
+      <input type="hidden" name="dest" value="equipe">
+      <button class="btn neutre" name="equipe" value="jour">Équipe de jour</button>
+      <button class="btn neutre" name="equipe" value="nuit">Équipe de nuit</button>
+    </form>
+    <form method="get" style="border-top:1px solid var(--line);padding-top:14px">
+      <input type="hidden" name="dest" value="tous"><button class="btn neutre">Tous les assistants</button>
+    </form>
+    {% endif %}
+  </section>
+  <section class="carte">
+    <h2>Aperçu</h2>
+    <div class="telephone"><div class="bulle"><small>{{ g.user.entreprise if m.cible == 'clients' else g.user.nom }}</small>{{ apercu }}</div></div>
+  </section>
+</div>
+
+{% if dest %}
+<section class="carte">
+  <div class="titre"><h2>Destinataires</h2><span class="pastille">{{ destinataires|length }}</span></div>
+  {% for d in destinataires %}
+  <div class="ligne">
+    <div class="grow"><b>{{ d.nom }}</b><div class="muted">{{ d.whatsapp or 'Pas de numéro' }}</div></div>
+    {% if d.lien %}<a class="btn petit" data-envoi href="{{ d.lien }}" target="_blank" rel="noopener">{{ wa() }}Ouvrir dans WhatsApp</a>{% else %}<span class="puce off">Numéro manquant</span>{% endif %}
+  </div>
+  {% else %}
+  <div class="vide">Personne ne correspond à ce choix.</div>
+  {% endfor %}
+  <p class="aide">L'envoi automatique à tout le monde d'un seul coup arrivera avec l'accès officiel WhatsApp.</p>
+</section>
+{% endif %}
+{% endblock %}

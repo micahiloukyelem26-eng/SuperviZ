@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block corps %}
+<main style="min-height:70vh;justify-content:center;align-items:center;text-align:center">
+  <h1>{{ titre }}</h1>
+  <p class="sous-titre">{{ texte }}</p>
+  <a class="btn" href="{{ url_for('index') }}">Retour à l'accueil</a>
+</main>
+{% endblock %}

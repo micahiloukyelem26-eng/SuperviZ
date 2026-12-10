@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import avatar %}
+{% from "macros.html" import avatar %}
 {% block titre %}{{ 'Nouvel assistant' if nouveau else 'Modifier ' ~ a.nom }} · SuperviZ{% endblock %}
 {% block contenu %}
 <a href="{{ url_for('assistants', equipe=a.equipe) if nouveau else url_for('assistant_fiche', aid=a.id) }}" style="font-weight:600">← Retour</a>

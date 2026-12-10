@@ -903,16 +903,32 @@ def abonnement():
     return render_template("abonnement.html", formules=FORMULES)
 
 
+@app.route("/favicon.ico")
+def favicon():
+    return redirect(url_for("static", filename="favicon.svg"))
+
+
+def page_erreur(titre, texte, code):
+    try:
+        return render_template("erreur.html", titre=titre, texte=texte), code
+    except Exception:
+        app.logger.exception("Impossible d'afficher la page d'erreur")
+        return f"<h1>{titre}</h1><p>{texte}</p>", code
+
+
 @app.errorhandler(404)
 def introuvable(_e):
-    return render_template("erreur.html", titre="Page introuvable",
-                           texte="Cette page n'existe pas ou a été supprimée."), 404
+    return page_erreur("Page introuvable", "Cette page n'existe pas ou a été supprimée.", 404)
 
 
 @app.errorhandler(400)
 def requete_invalide(_e):
-    return render_template("erreur.html", titre="Action refusée",
-                           texte="La page a expiré. Revenez en arrière, rechargez la page et réessayez."), 400
+    return page_erreur("Action refusée", "La page a expiré. Revenez en arrière, rechargez la page et réessayez.", 400)
+
+
+@app.errorhandler(500)
+def erreur_interne(_e):
+    return page_erreur("Un problème est survenu", "Réessayez dans un instant. Si ça recommence, prévenez le support.", 500)
 
 
 if __name__ == "__main__":
